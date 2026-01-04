@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cybersecurity Journey 2026</title>
+    <script src="https://cdn.babylonjs.com/babylon.js"></script>
+    <script src="https://cdn.babylonjs.com/gui/babylon.gui.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        #renderCanvas { width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
+        #instructions {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            background: rgba(0,0,0,0.75);
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            pointer-events: none;
+            line-height: 1.6;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        #instructions strong { font-size: 16px; color: #5B8DEE; }
+    </style>
+</head>
+<body>
+    <canvas id="renderCanvas"></canvas>
+    <div id="instructions">
+        <strong>🎮 Controls</strong><br>
+        <strong>WASD</strong> or <strong>Arrow Keys</strong> - Move<br>
+        <strong>Right-click + Drag</strong> - Look around<br>
+        <strong>Left-click</strong> - Interact with computers<br>
+        <strong>ESC</strong> - Close panel
+    </div>
+
+    <script>
+    // ===== COMPLETE QUESTIONS DATA =====
+    window.journeyData = {
+        level1: {
+            title: "Awareness & Emotion",
+            description: "Understanding how you feel about 2026",
+            questions: [
+                {
+                    id: "L1Q1",
+                    question: "How do you feel about your future right now?",
+                    options: [
+                        { text: "Curious and excited" },
+                        { text: "Unsure or stressed" },
+                        { text: "Neutral, just exploring" }
+                    ]
+                },
+                {
+                    id: "L1Q2",
+                    question: "Have you heard of cybersecurity before today?",
+                    options: [
+                        { text: "Yes, I know a bit about it" },
+                        { text: "I've heard the term but don't know much" },
+                        { text: "No, this is new to me" }
+                    ]
+                }
+            ]
+        },
+        level2: {
+            title: "Interest & Curiosity",
+            description: "Exploring what naturally draws your attention",
+            questions: [
+                {
+                    id: "L2Q1",
+                    question: "What sounds most interesting to you?",
+                    options: [
+                        { text: "Protecting people and systems from hackers" },
+                        { text: "Understanding how technology works" },
+                        { text: "Solving puzzles and mysteries" },
+                        { text: "I'm not sure yet" }
+                    ]
+                },
+                {
+                    id: "L2Q2",
+                    question: "Do you enjoy working with technology?",
+                    options: [
+                        { text: "Yes, I love it" },
+                        { text: "Sometimes, depends on the task" },
+                        { text: "Not really, but I'm open to learning" }
+                    ]
+                }
+            ]
+        },
+        level3: {
+            title: "Skills & Learning Style",
+            description: "How you approach challenges and learning",
+            questions: [
+                {
+                    id: "L3Q1",
+                    question: "How do you prefer to solve problems?",
+                    options: [
+                        { text: "Hands-on, trial and error" },
+                        { text: "Reading and researching first" },
+                        { text: "Watching tutorials or videos" },
+                        { text: "Working with others in a group" }
+                    ]
+                },
+                {
+                    id: "L3Q2",
+                    question: "What's your learning style?",
+                    options: [
+                        { text: "Hands-on practice" },
+                        { text: "Reading documentation" },
+                        { text: "Video tutorials" },
+                        { text: "Group discussions" },
+                        { text: "Trial and error experimentation" }
+                    ]
+                }
+            ]
+        },
+        level4: {
+            title: "Career Exploration",
+            description: "Exploring specific paths in technology",
+            questions: [
+                {
+                    id: "L4Q1",
+                    question: "Which area of cybersecurity sounds most appealing?",
+                    options: [
+                        { text: "Ethical hacking (finding vulnerabilities)" },
+                        { text: "Network security (protecting infrastructure)" },
+                        { text: "Digital forensics (investigating cybercrimes)" },
+                        { text: "Security analysis (monitoring threats)" },
+                        { text: "I want to explore all of them" }
+                    ]
+                },
+                {
+                    id: "L4Q2",
+                    question: "What's your current experience level?",
+                    options: [
+                        { text: "Complete beginner (no tech background)" },
+                        { text: "I know the basics of computers" },
+                        { text: "I have some coding experience" },
+                        { text: "I'm comfortable with technology" },
+                        { text: "I have IT or security experience" }
+                    ]
+                }
+            ]
+        },
+        level5: {
+            title: "Action & Next Steps",
+            description: "Planning your cybersecurity journey",
+            questions: [
+                {
+                    id: "L5Q1",
+                    question: "What's your biggest barrier to starting?",
+                    options: [
+                        { text: "Don't know where to start" },
+                        { text: "Feels too technical or hard" },
+                        { text: "Not sure if it's right for me" },
+                        { text: "Lack of time or resources" },
+                        { text: "No barriers, I'm ready!" }
+                    ]
+                },
+                {
+                    id: "L5Q2",
+                    question: "What's one thing you can do this week?",
+                    options: [
+                        { text: "Watch a beginner cybersecurity video" },
+                        { text: "Read an article about cybersecurity careers" },
+                        { text: "Try a free online security challenge" },
+                        { text: "Talk to someone in the field" },
+                        { text: "Research cybersecurity certifications" }
+                    ]
+                }
+            ]
+        }
+    };
+
+    // ===== STATE MANAGEMENT =====
+    window.AppState = {
+        currentLevel: 1,
+        currentQuestionIndex: 0,
+        allAnswers: [],
+
+        getCurrentLevelData() {
+            return window.journeyData['level' + this.currentLevel];
+        },
+
+        getCurrentQuestion() {
+            const levelData = this.getCurrentLevelData();
+            if (!levelData) return null;
+            return levelData.questions[this.currentQuestionIndex] || null;
+        },
+
+        recordAnswer(questionId, answer) {
+            this.allAnswers.push({ 
+                level: this.currentLevel,
+                questionId, 
+                answer,
+                timestamp: new Date()
+            });
+
+            console.log('✅ Answer recorded:', answer);
+
+            const levelData = this.getCurrentLevelData();
+            this.currentQuestionIndex++;
+
+            if (this.currentQuestionIndex >= levelData.questions.length) {
+                console.log('🎉 Level', this.currentLevel, 'complete!');
+                this.currentLevel++;
+                this.currentQuestionIndex = 0;
+
+                if (this.currentLevel > 5) {
+                    console.log('🏆 All levels complete!');
+                    return 'complete';
+                }
+                return 'level_complete';
+            }
+            return 'continue';
+        },
+
+        getSummary() {
+            return {
+                totalAnswers: this.allAnswers.length,
+                levelsCompleted: this.currentLevel - 1,
+                answers: this.allAnswers
+            };
+        },
+
+        reset() {
+            this.currentLevel = 1;
+            this.currentQuestionIndex = 0;
+            this.allAnswers = [];
+            console.log('🔄 State reset');
+        }
+    };
+
+    // ===== COMPUTER BUILDER FUNCTIONS =====
+    function createDesktopComputer(scene, name, color) {
+        const computer = new BABYLON.TransformNode(name, scene);
+
+        // Monitor
+        const monitor = BABYLON.MeshBuilder.CreateBox('monitor', { width: 1.6, height: 1.2, depth: 0.1 }, scene);
+        monitor.position.y = 0.8;
+        const monitorMat = new BABYLON.StandardMaterial('monitorMat', scene);
+        monitorMat.diffuseColor = color;
+        monitorMat.emissiveColor = new BABYLON.Color3(color.r * 0.2, color.g * 0.2, color.b * 0.2);
+        monitor.material = monitorMat;
+        monitor.parent = computer;
+
+        // Screen
+        const screen = BABYLON.MeshBuilder.CreateBox('screen', { width: 1.4, height: 1, depth: 0.05 }, scene);
+        screen.position = new BABYLON.Vector3(0, 0.8, 0.08);
+        const screenMat = new BABYLON.StandardMaterial('screenMat', scene);
+        screenMat.diffuseColor = new BABYLON.Color3(0.1, 0.15, 0.2);
+        screenMat.emissiveColor = new BABYLON.Color3(0.2, 0.4, 0.6);
+        screen.material = screenMat;
+        screen.parent = computer;
+
+        // Stand
+        const stand = BABYLON.MeshBuilder.CreateCylinder('stand', { diameter: 0.15, height: 0.4 }, scene);
+        stand.position.y = 0.2;
+        stand.material = monitorMat;
+        stand.parent = computer;
+
+        // Base
+        const base = BABYLON.MeshBuilder.CreateCylinder('base', { diameter: 0.4, height: 0.05 }, scene);
+        base.position.y = 0.025;
+        base.material = monitorMat;
+        base.parent = computer;
+
+        return computer;
+    }
+
+    function createLaptop(scene, name, color) {
+        const laptop = new BABYLON.TransformNode(name, scene);
+
+        // Base
+        const base = BABYLON.MeshBuilder.CreateBox('base', { width: 1.4, height: 0.08, depth: 1 }, scene);
+        base.position.y = 0.04;
+        const baseMat = new BABYLON.StandardMaterial('baseMat', scene);
+        baseMat.diffuseColor = color;
+        baseMat.emissiveColor = new BABYLON.Color3(color.r * 0.2, color.g * 0.2, color.b * 0.2);
+        base.material = baseMat;
+        base.parent = laptop;
+
+        // Screen
+        const screen = BABYLON.MeshBuilder.CreateBox('screen', { width: 1.4, height: 0.9, depth: 0.05 }, scene);
+        screen.position = new BABYLON.Vector3(0, 0.53, -0.45);
+        screen.rotation.x = -0.2;
+        const screenMat = new BABYLON.StandardMaterial('screenMat', scene);
+        screenMat.diffuseColor = new BABYLON.Color3(0.1, 0.15, 0.2);
+        screenMat.emissiveColor = new BABYLON.Color3(0.3, 0.5, 0.7);
+        screen.material = screenMat;
+        screen.parent = laptop;
+
+        // Keyboard area
+        const keyboard = BABYLON.MeshBuilder.CreateBox('keyboard', { width: 1.2, height: 0.02, depth: 0.8 }, scene);
+        keyboard.position = new BABYLON.Vector3(0, 0.09, 0.05);
+        const keyMat = new BABYLON.StandardMaterial('keyMat', scene);
+        keyMat.diffuseColor = new BABYLON.Color3(0.2, 0.2, 0.2);
+        keyboard.material = keyMat;
+        keyboard.parent = laptop;
+
+        return laptop;
+    }
+
+    function createServerRack(scene, name, color) {
+        const server = new BABYLON.TransformNode(name, scene);
+
+        // Main tower
+        const tower = BABYLON.MeshBuilder.CreateBox('tower', { width: 0.6, height: 1.8, depth: 0.8 }, scene);
+        tower.position.y = 0.9;
+        const towerMat = new BABYLON.StandardMaterial('towerMat', scene);
+        towerMat.diffuseColor = color;
+        towerMat.emissiveColor = new BABYLON.Color3(color.r * 0.2, color.g * 0.2, color.b * 0.2);
+        tower.material = towerMat;
+        tower.parent = server;
+
+        // Server slots (3 horizontal lines)
+        for (let i = 0; i < 3; i++) {
+            const slot = BABYLON.MeshBuilder.CreateBox('slot' + i, { width: 0.55, height: 0.15, depth: 0.05 }, scene);
+            slot.position = new BABYLON.Vector3(0, 0.5 + (i * 0.4), 0.42);
+            const slotMat = new BABYLON.StandardMaterial('slotMat' + i, scene);
+            slotMat.diffuseColor = new BABYLON.Color3(0.1, 0.1, 0.1);
+            slotMat.emissiveColor = new BABYLON.Color3(0, 0.8, 0.3);
+            slot.material = slotMat;
+            slot.parent = server;
+        }
+
+        return server;
+    }
+
+    function createTablet(scene, name, color) {
+        const tablet = new BABYLON.TransformNode(name, scene);
+
+        // Body
+        const body = BABYLON.MeshBuilder.CreateBox('body', { width: 1, height: 1.4, depth: 0.08 }, scene);
+        body.position.y = 0.7;
+        body.rotation.x = 0.1;
+        const bodyMat = new BABYLON.StandardMaterial('bodyMat', scene);
+        bodyMat.diffuseColor = color;
+        bodyMat.emissiveColor = new BABYLON.Color3(color.r * 0.2, color.g * 0.2, color.b * 0.2);
+        body.material = bodyMat;
+        body.parent = tablet;
+
+        // Screen
+        const screen = BABYLON.MeshBuilder.CreateBox('screen', { width: 0.9, height: 1.3, depth: 0.02 }, scene);
+        screen.position = new BABYLON.Vector3(0, 0.7, 0.05);
+        screen.rotation.x = 0.1;
+        const screenMat = new BABYLON.StandardMaterial('screenMat', scene);
+        screenMat.diffuseColor = new BABYLON.Color3(0.1, 0.15, 0.2);
+        screenMat.emissiveColor = new BABYLON.Color3(0.4, 0.6, 0.8);
+        screen.material = screenMat;
+        screen.parent = tablet;
+
+        return tablet;
+    }
+
+    function createSmartphone(scene, name, color) {
+        const phone = new BABYLON.TransformNode(name, scene);
+
+        // Body
+        const body = BABYLON.MeshBuilder.CreateBox('body', { width: 0.4, height: 0.8, depth: 0.08 }, scene);
+        body.position.y = 0.4;
+        const bodyMat = new BABYLON.StandardMaterial('bodyMat', scene);
+        bodyMat.diffuseColor = color;
+        bodyMat.emissiveColor = new BABYLON.Color3(color.r * 0.2, color.g * 0.2, color.b * 0.2);
+        body.material = bodyMat;
+        body.parent = phone;
+
+        // Screen
+        const screen = BABYLON.MeshBuilder.CreateBox('screen', { width: 0.36, height: 0.72, depth: 0.02 }, scene);
+        screen.position = new BABYLON.Vector3(0, 0.4, 0.05);
+        const screenMat = new BABYLON.StandardMaterial('screenMat', scene);
+        screenMat.diffuseColor = new BABYLON.Color3(0.1, 0.15, 0.2);
+        screenMat.emissiveColor = new BABYLON.Color3(0.5, 0.7, 0.9);
+        screen.material = screenMat;
+        screen.parent = phone;
+
+        return phone;
+    }
+
+    // ===== MAIN SCENE =====
+    window.addEventListener('DOMContentLoaded', function() {
+        const canvas = document.getElementById('renderCanvas');
+        const engine = new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true });
+
+        const createScene = function() {
+            const scene = new BABYLON.Scene(engine);
+            scene.clearColor = new BABYLON.Color3(0.75, 0.88, 0.95);
+
+            // Camera
+            const camera = new BABYLON.ArcRotateCamera('camera', -Math.PI / 2, Math.PI / 3, 15, BABYLON.Vector3.Zero(), scene);
+            camera.attachControl(canvas, true);
+            camera.lowerRadiusLimit = 5;
+            camera.upperRadiusLimit = 30;
+            camera.wheelPrecision = 50;
+            camera.keysUp.push(87);    // W
+            camera.keysDown.push(83);  // S
+            camera.keysLeft.push(65);  // A
+            camera.keysRight.push(68); // D
+
+            // Lights
+            const hemiLight = new BABYLON.HemisphericLight('hemiLight', new BABYLON.Vector3(0, 1, 0), scene);
+            hemiLight.intensity = 0.85;
+            hemiLight.groundColor = new BABYLON.Color3(0.5, 0.5, 0.6);
+
+            const dirLight = new BABYLON.DirectionalLight('dirLight', new BABYLON.Vector3(-1, -2, -1), scene);
+            dirLight.intensity = 0.4;
+
+            // Ground
+            const ground = BABYLON.MeshBuilder.CreateGround('ground', { width: 60, height: 60 }, scene);
+            const groundMat = new BABYLON.StandardMaterial('groundMat', scene);
+            groundMat.diffuseColor = new BABYLON.Color3(0.88, 0.92, 0.88);
+            groundMat.specularColor = new BABYLON.Color3(0.1, 0.1, 0.1);
+            ground.material = groundMat;
+
+            // Create computers for each level
+            const computers = [];
+
+            // Level 1 - Desktop Computer (Orange)
+            const desktop = createDesktopComputer(scene, 'level1', new BABYLON.Color3(1, 0.6, 0.2));
+            desktop.position = new BABYLON.Vector3(-6, 0, 0);
+            desktop.levelId = 1;
+            computers.push(desktop);
+
+            // Level 2 - Laptop (Purple)
+            const laptop = createLaptop(scene, 'level2', new BABYLON.Color3(0.7, 0.3, 0.9));
+            laptop.position = new BABYLON.Vector3(-3, 0, 0);
+            laptop.levelId = 2;
+            computers.push(laptop);
+
+            // Level 3 - Server Rack (Gold)
+            const server = createServerRack(scene, 'level3', new BABYLON.Color3(1, 0.85, 0.2));
+            server.position = new BABYLON.Vector3(0, 0, 0);
+            server.levelId = 3;
+            computers.push(server);
+
+            // Level 4 - Tablet (Cyan)
+            const tablet = createTablet(scene, 'level4', new BABYLON.Color3(0.2, 0.8, 0.9));
+            tablet.position = new BABYLON.Vector3(3, 0, 0);
+            tablet.levelId = 4;
+            computers.push(tablet);
+
+            // Level 5 - Smartphone (Green)
+            const smartphone = createSmartphone(scene, 'level5', new BABYLON.Color3(0.3, 0.9, 0.5));
+            smartphone.position = new BABYLON.Vector3(6, 0, 0);
+            smartphone.levelId = 5;
+            computers.push(smartphone);
+
+            // Animate computers
+            scene.registerBeforeRender(() => {
+                computers.forEach((comp, i) => {
+                    comp.rotation.y += 0.005;
+                    comp.position.y = Math.sin(Date.now() * 0.001 + i) * 0.1;
+                });
+            });
+
+            // Highlight on hover
+            let highlightedComp = null;
+            scene.onPointerMove = function(evt, pickResult) {
+                if (pickResult.hit && pickResult.pickedMesh.parent && computers.includes(pickResult.pickedMesh.parent)) {
+                    const comp = pickResult.pickedMesh.parent;
+                    if (highlightedComp !== comp) {
+                        if (highlightedComp) {
+                            highlightedComp.scaling = new BABYLON.Vector3(1, 1, 1);
+                        }
+                        highlightedComp = comp;
+                        highlightedComp.scaling = new BABYLON.Vector3(1.15, 1.15, 1.15);
+                        canvas.style.cursor = 'pointer';
+                    }
+                } else {
+                    if (highlightedComp) {
+                        highlightedComp.scaling = new BABYLON.Vector3(1, 1, 1);
+                        highlightedComp = null;
+                    }
+                    canvas.style.cursor = 'default';
+                }
+            };
+
+            // UI System
+            const advancedTexture = BABYLON.GUI.AdvancedDynamicTexture.CreateFullscreenUI('UI', true, scene);
+            let currentPanel = null;
+
+            const closePanel = function() {
+                if (currentPanel) {
+                    currentPanel.dispose();
+                    currentPanel = null;
+                    camera.attachControl(canvas, true);
+                }
+            };
+
+            const showQuestion = function(question, levelData) {
+                closePanel();
+                camera.detachControl();
+
+                const panel = new BABYLON.GUI.Rectangle('questionPanel');
+                panel.width = '600px';
+                panel.height = '500px';
+                panel.cornerRadius = 15;
+                panel.color = '#ddd';
+                panel.thickness = 0;
+                panel.background = 'rgba(255, 255, 255, 0.97)';
+                panel.shadowColor = 'rgba(0,0,0,0.3)';
+                panel.shadowBlur = 20;
+                advancedTexture.addControl(panel);
+                currentPanel = panel;
+
+                const stack = new BABYLON.GUI.StackPanel();
+                stack.width = '90%';
+                stack.paddingTop = '20px';
+                panel.addControl(stack);
+
+                const levelTitle = new BABYLON.GUI.TextBlock();
+                levelTitle.text = levelData.title;
+                levelTitle.height = '40px';
+                levelTitle.color = '#5B8DEE';
+                levelTitle.fontSize = 22;
+                levelTitle.fontWeight = 'bold';
+                levelTitle.paddingBottom = '10px';
+                stack.addControl(levelTitle);
+
+                const questionText = new BABYLON.GUI.TextBlock();
+                questionText.text = question.question;
+                questionText.height = '100px';
+                questionText.color = '#333';
+                questionText.fontSize = 18;
+                questionText.textWrapping = true;
+                questionText.paddingBottom = '20px';
+                stack.addControl(questionText);
+
+                const colors = ['#5B8DEE', '#7B68EE', '#6A5ACD', '#836FFF', '#7B68EE'];
+                question.options.forEach((option, i) => {
+                    const btn = BABYLON.GUI.Button.CreateSimpleButton('opt' + i, option.text);
+                    btn.width = '100%';
+                    btn.height = '50px';
+                    btn.color = 'white';
+                    btn.background = colors[i % colors.length];
+                    btn.cornerRadius = 10;
+                    btn.fontSize = 16;
+                    btn.paddingBottom = '8px';
+
+                    btn.onPointerEnterObservable.add(() => {
+                        btn.background = '#4169E1';
+                    });
+
+                    btn.onPointerOutObservable.add(() => {
+                        btn.background = colors[i % colors.length];
+                    });
+
+                    btn.onPointerClickObservable.add(() => {
+                        const result = window.AppState.recordAnswer(question.id, option.text);
+
+                        if (result === 'complete') {
+                            showSummary();
+                        } else if (result === 'level_complete') {
+                            showLevelComplete();
+                        } else {
+                            const nextQuestion = window.AppState.getCurrentQuestion();
+                            const nextLevelData = window.AppState.getCurrentLevelData();
+                            if (nextQuestion) {
+                                showQuestion(nextQuestion, nextLevelData);
+                            }
+                        }
+                    });
+
+                    stack.addControl(btn);
+                });
+
+                const closeBtn = BABYLON.GUI.Button.CreateSimpleButton('close', '✕ Close');
+                closeBtn.width = '100%';
+                closeBtn.height = '45px';
+                closeBtn.color = 'white';
+                closeBtn.background = '#666';
+                closeBtn.cornerRadius = 10;
+                closeBtn.fontSize = 16;
+                closeBtn.paddingTop = '15px';
+                closeBtn.onPointerClickObservable.add(closePanel);
+                stack.addControl(closeBtn);
+            };
+
+            const showLevelComplete = function() {
+                closePanel();
+
+                const panel = new BABYLON.GUI.Rectangle('completePanel');
+                panel.width = '500px';
+                panel.height = '300px';
+                panel.cornerRadius = 15;
+                panel.color = '#ddd';
+                panel.thickness = 0;
+                panel.background = 'rgba(255, 255, 255, 0.97)';
+                advancedTexture.addControl(panel);
+                currentPanel = panel;
+
+                const stack = new BABYLON.GUI.StackPanel();
+                panel.addControl(stack);
+
+                const title = new BABYLON.GUI.TextBlock();
+                title.text = '🎉 Level Complete!';
+                title.height = '80px';
+                title.color = '#5B8DEE';
+                title.fontSize = 28;
+                title.fontWeight = 'bold';
+                stack.addControl(title);
+
+                const msg = new BABYLON.GUI.TextBlock();
+                msg.text = 'Great job! Click the next computer to continue your journey.';
+                msg.height = '80px';
+                msg.color = '#333';
+                msg.fontSize = 18;
+                msg.textWrapping = true;
+                msg.paddingLeft = '30px';
+                msg.paddingRight = '30px';
+                stack.addControl(msg);
+
+                const continueBtn = BABYLON.GUI.Button.CreateSimpleButton('continue', 'Continue');
+                continueBtn.width = '200px';
+                continueBtn.height = '50px';
+                continueBtn.color = 'white';
+                continueBtn.background = '#5B8DEE';
+                continueBtn.cornerRadius = 10;
+                continueBtn.fontSize = 18;
+                continueBtn.onPointerClickObservable.add(closePanel);
+                stack.addControl(continueBtn);
+            };
+
+            const showSummary = function() {
+                closePanel();
+
+                const summary = window.AppState.getSummary();
+
+                const panel = new BABYLON.GUI.Rectangle('summaryPanel');
+                panel.width = '600px';
+                panel.height = '500px';
+                panel.cornerRadius = 15;
+                panel.color = '#ddd';
+                panel.thickness = 0;
+                panel.background = 'rgba(255, 255, 255, 0.97)';
+                advancedTexture.addControl(panel);
+                currentPanel = panel;
+
+                const stack = new BABYLON.GUI.StackPanel();
+                stack.paddingTop = '20px';
+                panel.addControl(stack);
+
+                const title = new BABYLON.GUI.TextBlock();
+                title.text = '🏆 Journey Complete!';
+                title.height = '60px';
+                title.color = '#5B8DEE';
+                title.fontSize = 28;
+                title.fontWeight = 'bold';
+                stack.addControl(title);
+
+                const msg = new BABYLON.GUI.TextBlock();
+                msg.text = `You've completed all ${summary.levelsCompleted} levels and answered ${summary.totalAnswers} questions!\n\nYour cybersecurity journey has just begun. 🚀`;
+                msg.height = '120px';
+                msg.color = '#333';
+                msg.fontSize = 18;
+                msg.textWrapping = true;
+                msg.paddingLeft = '40px';
+                msg.paddingRight = '40px';
+                msg.paddingBottom = '20px';
+                stack.addControl(msg);
+
+                const restartBtn = BABYLON.GUI.Button.CreateSimpleButton('restart', '🔄 Start Over');
+                restartBtn.width = '250px';
+                restartBtn.height = '50px';
+                restartBtn.color = 'white';
+                restartBtn.background = '#5B8DEE';
+                restartBtn.cornerRadius = 10;
+                restartBtn.fontSize = 18;
+                restartBtn.paddingBottom = '10px';
+                restartBtn.onPointerClickObservable.add(() => {
+                    window.AppState.reset();
+                    closePanel();
+                });
+                stack.addControl(restartBtn);
+
+                const closeBtn = BABYLON.GUI.Button.CreateSimpleButton('close', 'Close');
+                closeBtn.width = '250px';
+                closeBtn.height = '50px';
+                closeBtn.color = 'white';
+                closeBtn.background = '#666';
+                closeBtn.cornerRadius = 10;
+                closeBtn.fontSize = 18;
+                closeBtn.onPointerClickObservable.add(closePanel);
+                stack.addControl(closeBtn);
+            };
+
+            // Click handling
+            scene.onPointerDown = function(evt, pickResult) {
+                if (evt.button !== 0) return;
+
+                if (pickResult.hit && pickResult.pickedMesh.parent && computers.includes(pickResult.pickedMesh.parent)) {
+                    const clickedComp = pickResult.pickedMesh.parent;
+                    const clickedLevel = clickedComp.levelId;
+                    const currentLevel = window.AppState.currentLevel;
+
+                    if (clickedLevel === currentLevel) {
+                        const question = window.AppState.getCurrentQuestion();
+                        const levelData = window.AppState.getCurrentLevelData();
+                        if (question) {
+                            showQuestion(question, levelData);
+                        }
+                    } else if (clickedLevel < currentLevel) {
+                        const panel = new BABYLON.GUI.Rectangle('infoPanel');
+                        panel.width = '400px';
+                        panel.height = '200px';
+                        panel.cornerRadius = 15;
+                        panel.background = 'rgba(255, 255, 255, 0.95)';
+                        advancedTexture.addControl(panel);
+                        currentPanel = panel;
+
+                        const text = new BABYLON.GUI.TextBlock();
+                        text.text = '✅ You\'ve already completed this level!';
+                        text.color = '#333';
+                        text.fontSize = 18;
+                        panel.addControl(text);
+
+                        setTimeout(() => {
+                            if (currentPanel === panel) {
+                                closePanel();
+                            }
+                        }, 2000);
+                    } else {
+                        const panel = new BABYLON.GUI.Rectangle('infoPanel');
+                        panel.width = '400px';
+                        panel.height = '200px';
+                        panel.cornerRadius = 15;
+                        panel.background = 'rgba(255, 255, 255, 0.95)';
+                        advancedTexture.addControl(panel);
+                        currentPanel = panel;
+
+                        const text = new BABYLON.GUI.TextBlock();
+                        text.text = '🔒 Complete the previous levels first!';
+                        text.color = '#333';
+                        text.fontSize = 18;
+                        panel.addControl(text);
+
+                        setTimeout(() => {
+                            if (currentPanel === panel) {
+                                closePanel();
+                            }
+                        }, 2000);
+                    }
+                }
+            };
+
+            // ESC to close panel
+            scene.onKeyboardObservable.add((kbInfo) => {
+                if (kbInfo.type === BABYLON.KeyboardEventTypes.KEYDOWN && kbInfo.event.key === 'Escape') {
+                    closePanel();
+                }
+            });
+
+            return scene;
+        };
+
+        const scene = createScene();
+        console.log('✅ Scene initialized with computers!');
+        console.log('🖥️ Click the orange desktop computer to start!');
+
+        engine.runRenderLoop(function() {
+            scene.render();
+        });
+
+        window.addEventListener('resize', function() {
+            engine.resize();
+        });
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+/**
+ * css/style.css
+ * 
+ * Styles for the 2026 Journey simulation.
+ * Ensures canvas fills entire screen.
+ */
+
+/* ==== RESET & BASE ==== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    background-color: #1a1a2e;
+    color: #ffffff;
+    position: relative;
+}
+
+/* ==== CANVAS - FULLSCREEN ==== */
+
+#renderCanvas {
+    width: 100vw !important;
+    height: 100vh !important;
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    outline: none;
+    touch-action: none;
+    cursor: crosshair;
+}
+
+/* ==== INSTRUCTIONS OVERLAY ==== */
+
+#instructions {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: rgba(0, 0, 0, 0.75);
+    color: #ffffff;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    pointer-events: none;
+    z-index: 10;
+    max-width: 220px;
+}
+
+#instructions strong {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 6px;
+    color: #5B8DEE;
+}
+
+/* ==== UTILITY CLASSES ==== */
+
+.hidden {
+    display: none !important;
+}
+
+.no-select {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* ==== RESPONSIVE DESIGN ==== */
+
+@media (max-width: 768px) {
+    #instructions {
+        font-size: 11px;
+        padding: 10px 14px;
+        bottom: 10px;
+        right: 10px;
+        max-width: 180px;
+    }
+}
+
+/* ==== ACCESSIBILITY ==== */
+
+button:focus,
+a:focus {
+    outline: 2px solid #5B8DEE;
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
